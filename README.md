@@ -185,13 +185,16 @@ The complete diff is in [`patches/serioussamclassic-apple-silicon.patch`](patche
    `GL_EXT_texture_edge_clamp`. macOS exposes the edge-clamp extension under the SGIS name; without
    it `GL_CLAMP` samples the black border and produces dark seams between sky polygons. The
    affected textures now use `GL_CLAMP_TO_EDGE`.
-4. **`SPOptions.cfg`, both games (and TSE's `GameOptions.cfg`)** — restores the
+4. **Blood and gore menu, both games** — restores the
    **Single Player → Game Options → Blood and gore** toggle: None / Green / Red / Hippie.
    Upstream 1.10.7 only exposed the toggle in TFE's network and split-screen options and
-   omitted it from the TSE menu entirely. "Hippie" is the classic flower-power mode
-   (flowers and fruit instead of blood). The underlying setting is `gam_iBlood`
-   (`0` none, `1` green, `2` red, `3` hippie) and it is copied into a session when the game
-   starts, so pick it before starting a new game.
+   omitted it from the TSE menu entirely. The patch also adds a **GAME OPTIONS** entry to
+   the in-game Options menu (**Esc → Options → Game Options**), and in local single-player
+   and split-screen games the session copy (`sp_iBlood` / `sp_bGibs`) is re-synced from
+   `gam_iBlood` / `gam_bGibs` every frame — so the choice takes effect immediately, without
+   starting a new game. "Hippie" is the classic flower-power mode (flowers and fruit instead
+   of blood). Values: `0` none, `1` green, `2` red, `3` hippie. Online network games keep
+   the original session behaviour.
 
 Plus the glue in this repository: app bundles, launchers, icons, settings generation and the
 installer.
