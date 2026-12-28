@@ -195,6 +195,14 @@ The complete diff is in [`patches/serioussamclassic-apple-silicon.patch`](patche
    starting a new game. "Hippie" is the classic flower-power mode (flowers and fruit instead
    of blood). Values: `0` none, `1` green, `2` red, `3` hippie. Online network games keep
    the original session behaviour.
+5. **Keyboard input, both games** — the SDL key table now maps physical scancodes instead of
+   looking up layout-dependent keycodes. Gameplay controls such as WASD, strafing and the
+   default `[` / `]` weapon keys therefore work with Russian (or any other) keyboard layout,
+   including after switching layout while the game is running. The old table also mapped both
+   bracket keys to the same keycode and left Tilde unmapped; those entries are fixed. Console
+   toggle and the `Ctrl+G` mouse-grab toggle now check physical Grave and G keys. Bindings are
+   positional: on a non-QWERTY layout, `W` means the key at the QWERTY W position. Text fields
+   still receive characters according to the active layout.
 
 Plus the glue in this repository: app bundles, launchers, icons, settings generation and the
 installer.
@@ -212,6 +220,9 @@ installer.
   package only the chosen game.
 - Both games show the restored **Single Player → Game Options → Blood and gore** toggle
   on screen (`Hippie` selected).
+- With the macOS **RussianWin** layout active, TFE movement (`W`) and opening the console
+  (physical Grave / `ё`) worked after the patch; TSE also opens the console with that key.
+  In the same environment the old SDL lookup returned `SDL_SCANCODE_UNKNOWN` for `SDLK_w`.
 - Not tested: a full playthrough, multiplayer, all screen options, other Macs / macOS versions.
 
 ## Rebuilding and uninstalling
