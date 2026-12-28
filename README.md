@@ -1,0 +1,214 @@
+# Serious Sam Classic — native arm64 for Apple Silicon
+
+Native **The First Encounter** and **The Second Encounter** for Apple Silicon Macs, built from the
+[SeriousSamClassic](https://github.com/tx00100xt/SeriousSamClassic) 1.10.7 source
+(commit [`80b9893`](https://github.com/tx00100xt/SeriousSamClassic/commit/80b9893e5b74e5a2160eaf63e6d6b3f3981dfbbd)).
+The engine is compiled to **arm64** with Apple Clang and uses the original OpenGL renderer plus SDL2.
+
+No Rosetta 2, no Wine, no virtual machine. This repository contains only a patch, installer and
+helper files — **no game data**. You need your own copy of both games.
+
+![TFE main menu](screenshots/tfe-2560x1440-menu.jpg)
+
+| The First Encounter | The Second Encounter |
+|---|---|
+| ![TFE gameplay](screenshots/tfe-2560x1440-gameplay.jpg) | ![TSE gameplay](screenshots/tse-2560x1440-gameplay.jpg) |
+
+*Screenshots: native arm64 build, macOS 26.5.2, M1 Pro.*
+
+## Requirements
+
+- Apple Silicon Mac (M1 or newer), macOS 11+.
+  Tested on M1 Pro / macOS 26.5.2; older macOS versions were not tested at runtime.
+- Xcode Command Line Tools: `xcode-select --install`
+- [Homebrew](https://brew.sh). The script installs missing formulae:
+  `cmake sdl2 bison flex libogg libvorbis zlib-ng` (and `git` if needed).
+- Your own purchased game data:
+  - **Steam 41050** — Serious Sam Classic: The First Encounter — folder with `1_00c.gro`
+  - **Steam 41060** — Serious Sam Classic: The Second Encounter — folder with `SE1_00.gro`
+- About 2 GB free disk space (the game data is copied into the build tree).
+
+These Steam apps are Windows-only. Copy the game folders from a Windows install, or obtain them
+with SteamCMD on a supported platform, for example:
+
+```sh
+steamcmd +@sSteamCmdForcePlatformType windows +login <steam-login> \
+  +app_update 41050 validate +app_update 41060 validate +quit
+```
+
+Only the folder with `*.gro`, `Levels/`, `Help/` and the rest of the game content is needed. The
+installer never downloads the games and never asks for your Steam password.
+
+## Quick installation
+
+One line in Terminal:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/totalfractal/serious-sam-classic-macos/main/quick-install.sh | bash
+```
+
+The script looks for the game data in the usual places (Steam, `~/Downloads`, `~/Desktop`,
+`~/Documents`, `~/Games`) and in the already-installed tree. If the files are somewhere else,
+pass the folder(s) — a folder with `1_00c.gro`/`SE1_00.gro`, or a parent folder containing both
+games:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/totalfractal/serious-sam-classic-macos/main/quick-install.sh \
+  | bash -s -- "/path/to/Serious Sam Classic TFE" "/path/to/Serious Sam Classic TSE"
+```
+
+Or clone this repository and run the installer locally:
+
+```sh
+git clone https://github.com/totalfractal/serious-sam-classic-macos.git
+cd serious-sam-classic-macos
+bash quick-install.sh
+```
+
+Options:
+
+```
+--res 2560x1440   set the initial video mode (WxH)
+--root DIR        install/build directory
+--no-links        do not create shortcuts in ~/Applications
+--skip-deps       do not run brew install for missing dependencies
+--clean           remove build/ and stage/ and rebuild from scratch
+--help
+```
+
+### What the installer does
+
+1. Checks Apple Silicon, Command Line Tools and Homebrew dependencies.
+2. Clones `tx00100xt/SeriousSamClassic` at commit `80b9893…` into
+   `~/Library/Application Support/SeriousSamClassic-macOS/source/SeriousSamClassic`.
+3. Applies [`patches/serioussamclassic-apple-silicon.patch`](patches/serioussamclassic-apple-silicon.patch).
+4. Copies your game data into `SamTFE/` and `SamTSE/` (without your Windows `Bin/`), builds both
+   games in Release mode (`arm64`, deployment target 11.0), installs the binaries into `Bin/`
+   and links the data files from `Bin/`.
+5. Creates `apps/SeriousSamTFE.app` and `apps/SeriousSamTSE.app` with icons, launchers,
+   `Info.plist`, ad-hoc code signature and the usual `~/Applications` shortcuts.
+6. Writes `Scripts/MacSettings.ini` for both games using the resolution of the main display.
+
+Resulting layout (default root):
+
+```
+~/Library/Application Support/SeriousSamClassic-macOS/
+  source/SeriousSamClassic/   # patched upstream source + your game data
+    SamTFE/ ...
+    SamTSE/ ...
+  build/                      # CMake build trees
+  apps/SeriousSamTFE.app
+  apps/SeriousSamTSE.app
+  logs/tfe-last.log
+  logs/tse-last.log
+  logs/build-tfe.log
+  logs/build-tse.log
+~/Applications/Serious Sam Classic - The First Encounter.app  → symlink
+~/Applications/Serious Sam Classic - The Second Encounter.app → symlink
+```
+
+All build/launch logs are kept in the `logs/` directory.
+
+## Controls and video mode
+
+The launcher starts the engine from `Bin/` and passes the generated `MacSettings.ini` with
+`+script` **on every launch**:
+
+```
+~/Library/Application Support/SeriousSamClassic-macOS/source/SeriousSamClassic/SamTFE/Scripts/MacSettings.ini
+~/Library/Application Support/SeriousSamClassic-macOS/source/SeriousSamClassic/SamTSE/Scripts/MacSettings.ini
+```
+
+So these values are the source of truth and override what you select in the in-game menu on the
+next start. Change them in the file, or re-run the installer with `--res WxH`, for example:
+
+```sh
+bash quick-install.sh --res 3456x2160
+```
+
+`sam_bWideScreen` is intentionally `0`: the old "Wide screen" switch is a 4:3 letterbox
+option. For real 16:9 / 16:10 displays the engine detects the aspect itself and applies the
+appropriate FOV correction. The installer detects the main display, uses its native pixel
+resolution and snaps 16:9 / 16:10 sizes (for example 3456×2234 → 3456×2160).
+
+The engine writes its own saved games, profiles, controls and shader cache to its standard user
+directories:
+
+```
+~/Library/Application Support/Serious-Engine/serioussam/       # TFE (SaveGame/, Players/, ...)
+~/Library/Application Support/Serious-Engine/serioussamse/     # TSE
+```
+
+The installer's own logs are in `~/Library/Application Support/SeriousSamClassic-macOS/logs/`
+(`tfe-last.log`, `tse-last.log`, `build-tfe.log`, `build-tse.log`).
+
+## What is fixed in the patch
+
+Base: `tx00100xt/SeriousSamClassic` @ `80b9893e5b74e5a2160eaf63e6d6b3f3981dfbbd` (1.10.7).
+The complete diff is in [`patches/serioussamclassic-apple-silicon.patch`](patches/serioussamclassic-apple-silicon.patch).
+
+1. **CMake, both games** — Apple Silicon (`arm64`) is no longer treated as 32-bit ARM despite
+   the upstream CMake arm detection. The forced `-O0` / 32-bit ARM flags are dropped, so the
+   normal Release flags (`-O2 -fno-delete-null-pointer-checks -fno-unsafe-math-optimizations`)
+   apply.
+2. **`WorldCollisionGrid.cpp`, both games** — `BoxToGrid()` gets an `__aarch64__` branch using
+   `isfinite()` before converting floats to integers. On arm64 an infinite collision sphere
+   (the `MovingBrush "Serious Sam Below"` in `Levels/Intro.wld` has an empty brush, radius `inf`)
+   saturates to `INT_MAX` and the grid loop scans 64001² cells, freezing the Intro. The new
+   branch maps non-finite coordinates to `GRID_MIN`, like the existing 32-bit ARM branch. After
+   this fix TFE reaches the main menu from a normal launch.
+3. **`Gfx_OpenGL.cpp`, both games** — `GL_SGIS_texture_edge_clamp` is recognized in addition to
+   `GL_EXT_texture_edge_clamp`. macOS exposes the edge-clamp extension under the SGIS name; without
+   it `GL_CLAMP` samples the black border and produces dark seams between sky polygons. The
+   affected textures now use `GL_CLAMP_TO_EDGE`.
+
+Plus the glue in this repository: app bundles, launchers, icons, settings generation and the
+installer.
+
+## Verified
+
+- **TFE**: normal launch → splash → Intro → main menu → New Game → Hatshepsut → HUD, weapon,
+  movement; 2560×1440 (16:9) and 3456×2160 (16:10) displays.
+- **TSE**: normal launch → main menu → New Game → opening slideshow → first level
+  ("In the Last Episode") → HUD, weapon, movement; 2560×1440.
+- Both builds are native `arm64` Mach-O binaries.
+- The installer was run end-to-end from a clean install root: fresh clone → patch → build →
+  app bundles → TFE menu → New Game → Hatshepsut gameplay.
+- Not tested: a full playthrough, multiplayer, all screen options, other Macs / macOS versions.
+
+## Rebuilding and uninstalling
+
+Re-run the installer; CMake does an incremental rebuild. Use `--clean` for a from-scratch build.
+Manual build commands (the same as the installer uses) are:
+
+```sh
+SRC="$HOME/Library/Application Support/SeriousSamClassic-macOS/source/SeriousSamClassic"
+cmake -S "$SRC/SamTFE/Sources" -B "$HOME/Library/Application Support/SeriousSamClassic-macOS/build/tfe" \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_RPATH='@loader_path' \
+  -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+cmake --build "$HOME/Library/Application Support/SeriousSamClassic-macOS/build/tfe" --parallel 8
+```
+
+Remove the install root and the two symlinks if you want to uninstall:
+
+```sh
+rm -rf "$HOME/Library/Application Support/SeriousSamClassic-macOS"
+rm -f "$HOME/Applications/Serious Sam Classic - The First Encounter.app" \
+      "$HOME/Applications/Serious Sam Classic - The Second Encounter.app"
+```
+
+## License and credits
+
+The Serious Engine source is distributed under **GPL v2** by Croteam; the SeriousSamClassic
+maintainers keep the Linux/macOS/Windows build alive. See [LICENSE](LICENSE) and the
+[upstream repository](https://github.com/tx00100xt/SeriousSamClassic).
+
+The patch and installer in this repository are provided under the same GPL v2.
+
+- [tx00100xt/SeriousSamClassic](https://github.com/tx00100xt/SeriousSamClassic) — source code base
+- [Croteam](https://www.croteam.com/) — original games and Serious Engine
+- The app icons are derived from the official Steam library cover art (© Croteam), included as
+  fan art for identification; no ownership of the artwork is implied.
+- This is an unofficial fan build. It is not affiliated with, sponsored by, or endorsed by
+  Croteam, Devolver Digital or Take-Two Interactive. Serious Sam is a trademark of its owners.
+- Game assets are **not** included or downloaded by this repository. Buy the games to use them.
