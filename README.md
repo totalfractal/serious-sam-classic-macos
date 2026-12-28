@@ -9,13 +9,16 @@ No Rosetta 2, no Wine, no virtual machine. This repository contains only a patch
 helper files — **no game data**. You need your own copy of the game(s) you install; one part or
 both.
 
-![TFE main menu](screenshots/tfe-2560x1440-menu.jpg)
+<p align="center">
+  <img src="screenshots/cover-tfe.jpg" width="45%" alt="Serious Sam Classic: The First Encounter — cover art">
+  <img src="screenshots/cover-tse.jpg" width="45%" alt="Serious Sam Classic: The Second Encounter — cover art">
+</p>
 
 | The First Encounter | The Second Encounter |
 |---|---|
 | ![TFE gameplay](screenshots/tfe-2560x1440-gameplay.jpg) | ![TSE gameplay](screenshots/tse-2560x1440-gameplay.jpg) |
 
-*Screenshots: native arm64 build, macOS 26.5.2, M1 Pro.*
+*In-game screenshots: native arm64 build, macOS 26.5.2, M1 Pro.*
 
 ## Requirements
 
@@ -228,8 +231,10 @@ The patch and installer in this repository are provided under the same GPL v2.
 
 - [tx00100xt/SeriousSamClassic](https://github.com/tx00100xt/SeriousSamClassic) — source code base
 - [Croteam](https://www.croteam.com/) — original games and Serious Engine
-- The app icons are derived from the official Steam library cover art (© Croteam), included as
-  fan art for identification; no ownership of the artwork is implied.
+- The two cover images at the top are the official Steam library art, and the app icons are
+  derived from the same covers (© Croteam), included as fan art for identification; no
+  ownership of the artwork is implied. Sources are listed in
+  [`screenshots/SOURCES.txt`](screenshots/SOURCES.txt).
 - This is an unofficial fan build. It is not affiliated with, sponsored by, or endorsed by
   Croteam, Devolver Digital or Take-Two Interactive. Serious Sam is a trademark of its owners.
 - Game assets are **not** included or downloaded by this repository. Buy the games to use them.

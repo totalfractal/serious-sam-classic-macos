@@ -1,0 +1,6 @@
+Cover art used at the top of the README (official Steam library covers, © Croteam):
+- cover-tfe.jpg — https://cdn.akamai.steamstatic.com/steam/apps/41050/library_600x900_2x.jpg
+- cover-tse.jpg — https://cdn.akamai.steamstatic.com/steam/apps/41060/library_600x900_2x.jpg
+
+In-game screenshots were taken from the native arm64 build on an M1 Pro,
+macOS 26.5.2, in 2560x1440 (16:9) and 3456x2160 (16:10) modes.
