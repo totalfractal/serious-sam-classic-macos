@@ -10,6 +10,7 @@
 #
 # Pass the path(s) to your own game folders after "--", for example:
 #   curl -fsSL .../quick-install.sh | bash -s -- "/path/to/Serious Sam Classic TFE"
+#   curl -fsSL .../quick-install.sh | bash -s -- --only tfe
 #
 # This file only bootstraps (downloads the repository archive and calls
 # scripts/install.sh). All the actual work lives there.

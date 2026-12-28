@@ -25,6 +25,7 @@ JOBS="${SS_JOBS:-$(sysctl -n hw.ncpu 2>/dev/null || echo 4)}"
 ROOT="${SS_ROOT:-$HOME/Library/Application Support/SeriousSamClassic-macOS}"
 APPS_LINK_DIR="${SS_APPS_DIR:-$HOME/Applications}"
 RESOLUTION="${SS_RES:-}"
+ONLY="${SS_ONLY:-both}"
 NO_LINKS=0
 SKIP_DEPS=0
 CLEAN=0
@@ -49,6 +50,8 @@ Downloads, Desktop, Documents and Games locations.
 Options:
   --res WxH       resolution for the generated MacSettings.ini
                   (default: the main display's native resolution)
+  --only tfe|tse  build only The First Encounter or only The Second Encounter
+                  (default: build every game whose data was found)
   --root DIR      install/build directory
                   (default: ~/Library/Application Support/SeriousSamClassic-macOS)
   --no-links      do not create shortcuts in ~/Applications
@@ -57,13 +60,14 @@ Options:
   -h, --help      show this help
 
 Environment:
-  SS_ROOT, SS_RES, SS_APPS_DIR, SS_JOBS, SS_MACOS_TARGET, SS_SKIP_DEPS
+  SS_ROOT, SS_RES, SS_ONLY, SS_APPS_DIR, SS_JOBS, SS_MACOS_TARGET, SS_SKIP_DEPS
 EOF
 }
 
 while [ $# -gt 0 ]; do
     case "$1" in
         --res)       [ $# -ge 2 ] || die "--res требует значение WxH"; RESOLUTION="$2"; shift 2 ;;
+        --only)      [ $# -ge 2 ] || die "--only требует tfe или tse"; ONLY="$2"; shift 2 ;;
         --root)      [ $# -ge 2 ] || die "--root требует путь"; ROOT="$2"; shift 2 ;;
         --no-links)  NO_LINKS=1; shift ;;
         --skip-deps) SKIP_DEPS=1; shift ;;
@@ -74,6 +78,13 @@ while [ $# -gt 0 ]; do
         *)           GAME_ARGS+=("$1"); shift ;;
     esac
 done
+
+case "$ONLY" in
+    tfe|TFE) ONLY=tfe ;;
+    tse|TSE) ONLY=tse ;;
+    both)    ONLY=both ;;
+    *)       die "Неизвестное значение --only: $ONLY (ожидается tfe или tse)" ;;
+esac
 
 SRC="$ROOT/source/SeriousSamClassic"
 BUILD_BASE="$ROOT/build"
@@ -180,8 +191,24 @@ find_game_dir() {
 TFE_SRC="$(find_game_dir 1_00c.gro || true)"
 TSE_SRC="$(find_game_dir SE1_00.gro || true)"
 
+if [ "$ONLY" = tfe ]; then TSE_SRC=""; fi
+if [ "$ONLY" = tse ]; then TFE_SRC=""; fi
+
 if [ -z "$TFE_SRC" ] && [ -z "$TSE_SRC" ]; then
-    cat >&2 <<'EOF'
+    if [ "$ONLY" = tfe ]; then
+        cat >&2 <<'EOF'
+[error] --only tfe: не найдены данные The First Encounter.
+        Нужна папка вашей купленной PC-версии с файлом 1_00c.gro.
+        Передайте её явно: bash quick-install.sh --only tfe -- "/path/to/TFE"
+EOF
+    elif [ "$ONLY" = tse ]; then
+        cat >&2 <<'EOF'
+[error] --only tse: не найдены данные The Second Encounter.
+        Нужна папка вашей купленной PC-версии с файлом SE1_00.gro.
+        Передайте её явно: bash quick-install.sh --only tse -- "/path/to/TSE"
+EOF
+    else
+        cat >&2 <<'EOF'
 [error] Не найдены данные игр Serious Sam Classic.
 
 Нужны файлы вашей купленной PC-версии:
@@ -192,13 +219,18 @@ if [ -z "$TFE_SRC" ] && [ -z "$TSE_SRC" ]; then
   bash quick-install.sh -- "/path/to/Serious Sam Classic TFE" "/path/to/TSE"
 или папку-родителя, внутри которой лежат обе игры.
 EOF
+    fi
     exit 1
 fi
 
+[ "$ONLY" = tfe ] && info "Режим --only tfe: собираю только The First Encounter."
+[ "$ONLY" = tse ] && info "Режим --only tse: собираю только The Second Encounter."
 [ -n "$TFE_SRC" ] && info "The First Encounter: $TFE_SRC"
 [ -n "$TSE_SRC" ] && info "The Second Encounter: $TSE_SRC"
-[ -z "$TFE_SRC" ] && warn "TFE не найден — будет собран только TSE."
-[ -z "$TSE_SRC" ] && warn "TSE не найден — будет собран только TFE."
+if [ "$ONLY" = both ]; then
+    [ -z "$TFE_SRC" ] && warn "TFE не найден — будет собран только TSE."
+    [ -z "$TSE_SRC" ] && warn "TSE не найден — будет собран только TFE."
+fi
 
 # ---------------------------------------------------------------------------
 # Fetch upstream source at the pinned commit and apply our patch
@@ -559,9 +591,15 @@ fi
 
 echo
 info "Готово."
-echo "Игра: $APPS_DIR/SeriousSamTFE.app и $APPS_DIR/SeriousSamTSE.app"
 echo "Логи: $LOGS/"
-echo "Настройки видео: $SRC/SamTFE/Scripts/MacSettings.ini и $SRC/SamTSE/Scripts/MacSettings.ini"
+if [ -n "$TFE_SRC" ]; then
+    echo "Игра: $APPS_DIR/SeriousSamTFE.app"
+    echo "Настройки видео: $SRC/SamTFE/Scripts/MacSettings.ini"
+fi
+if [ -n "$TSE_SRC" ]; then
+    echo "Игра: $APPS_DIR/SeriousSamTSE.app"
+    echo "Настройки видео: $SRC/SamTSE/Scripts/MacSettings.ini"
+fi
 echo
 echo "Запускать лучше из Finder: двойной клик по .app (или по ярлыку в ~/Applications)."
 echo "Если macOS ругается на скачанный файл: xattr -dr com.apple.quarantine \"$ROOT\""

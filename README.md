@@ -6,7 +6,8 @@ Native **The First Encounter** and **The Second Encounter** for Apple Silicon Ma
 The engine is compiled to **arm64** with Apple Clang and uses the original OpenGL renderer plus SDL2.
 
 No Rosetta 2, no Wine, no virtual machine. This repository contains only a patch, installer and
-helper files — **no game data**. You need your own copy of both games.
+helper files — **no game data**. You need your own copy of the game(s) you install; one part or
+both.
 
 ![TFE main menu](screenshots/tfe-2560x1440-menu.jpg)
 
@@ -27,6 +28,9 @@ helper files — **no game data**. You need your own copy of both games.
   - **Steam 41050** — Serious Sam Classic: The First Encounter — folder with `1_00c.gro`
   - **Steam 41060** — Serious Sam Classic: The Second Encounter — folder with `SE1_00.gro`
 - About 2 GB free disk space (the game data is copied into the build tree).
+
+You can install only one part — the other game is not required. By default the installer builds
+every game whose data it finds; use `--only tfe` or `--only tse` to restrict it to one.
 
 These Steam apps are Windows-only. Copy the game folders from a Windows install, or obtain them
 with SteamCMD on a supported platform, for example:
@@ -69,6 +73,7 @@ Options:
 
 ```
 --res 2560x1440   set the initial video mode (WxH)
+--only tfe|tse    build only one part
 --root DIR        install/build directory
 --no-links        do not create shortcuts in ~/Applications
 --skip-deps       do not run brew install for missing dependencies
@@ -76,20 +81,34 @@ Options:
 --help
 ```
 
+### Only one game
+
+If you have only one of the two games, just let the installer find it or pass its folder:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/totalfractal/serious-sam-classic-macos/main/quick-install.sh \
+  | bash -s -- --only tfe -- "/path/to/Serious Sam Classic TFE"
+```
+
+The same works for `--only tse`. Without `--only`, both games are built if both are found. The
+other game is not built, its data is not copied, and no shortcut for it is created. If it was
+already installed earlier, its files are left as they were.
+
 ### What the installer does
 
 1. Checks Apple Silicon, Command Line Tools and Homebrew dependencies.
 2. Clones `tx00100xt/SeriousSamClassic` at commit `80b9893…` into
    `~/Library/Application Support/SeriousSamClassic-macOS/source/SeriousSamClassic`.
 3. Applies [`patches/serioussamclassic-apple-silicon.patch`](patches/serioussamclassic-apple-silicon.patch).
-4. Copies your game data into `SamTFE/` and `SamTSE/` (without your Windows `Bin/`), builds both
-   games in Release mode (`arm64`, deployment target 11.0), installs the binaries into `Bin/`
-   and links the data files from `Bin/`.
-5. Creates `apps/SeriousSamTFE.app` and `apps/SeriousSamTSE.app` with icons, launchers,
-   `Info.plist`, ad-hoc code signature and the usual `~/Applications` shortcuts.
-6. Writes `Scripts/MacSettings.ini` for both games using the resolution of the main display.
+4. Copies your game data into `SamTFE/` and/or `SamTSE/` (without your Windows `Bin/`), builds
+   the selected game(s) in Release mode (`arm64`, deployment target 11.0), installs the binaries
+   into `Bin/` and links the data files from `Bin/`.
+5. Creates the app bundle(s) `apps/SeriousSamTFE.app` and/or `apps/SeriousSamTSE.app` with icons,
+   launchers, `Info.plist`, ad-hoc code signature and the usual `~/Applications` shortcuts.
+6. Writes `Scripts/MacSettings.ini` for the installed game(s) using the resolution of the main
+   display.
 
-Resulting layout (default root):
+Resulting layout with both games installed (default root):
 
 ```
 ~/Library/Application Support/SeriousSamClassic-macOS/
@@ -174,6 +193,8 @@ installer.
 - Both builds are native `arm64` Mach-O binaries.
 - The installer was run end-to-end from a clean install root: fresh clone → patch → build →
   app bundles → TFE menu → New Game → Hatshepsut gameplay.
+- Single-game mode was tested for both variants: `--only tfe` and `--only tse` build and
+  package only the chosen game.
 - Not tested: a full playthrough, multiplayer, all screen options, other Macs / macOS versions.
 
 ## Rebuilding and uninstalling
