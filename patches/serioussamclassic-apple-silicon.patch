@@ -1,3 +1,28 @@
+diff --git a/SamTFE/Scripts/Menu/SPOptions.cfg b/SamTFE/Scripts/Menu/SPOptions.cfg
+index 57b5b47..c171f80 100644
+--- a/SamTFE/Scripts/Menu/SPOptions.cfg
++++ b/SamTFE/Scripts/Menu/SPOptions.cfg
+@@ -1,3 +1,20 @@
++
++//
++Gadget: TTRS Blood and gore
++Type:   Toggle
++Tip:    TTRS choose appearance of blood and gore
++Var:    gam_iBlood
++InGame: No
++
++String: TTRS None
++Value:  0
++String: TTRS Green
++Value:  1
++String: TTRS Red
++Value:  2
++String: TTRS Hippie
++Value:  3
++
+ //
+ Gadget: TTRS Gibs
+ Type:   Toggle
 diff --git a/SamTFE/Sources/CMakeLists.txt b/SamTFE/Sources/CMakeLists.txt
 index 346d461..93ca67f 100755
 --- a/SamTFE/Sources/CMakeLists.txt
@@ -67,6 +92,58 @@ index 6261ab8..08de1c4 100644
  #else
    iMinX = INDEX(floor(fMinX/GRID_CELLSIZE));
    iMinZ = INDEX(floor(fMinZ/GRID_CELLSIZE));
+diff --git a/SamTSE/Scripts/Menu/GameOptions.cfg b/SamTSE/Scripts/Menu/GameOptions.cfg
+index 188489a..15c15a2 100644
+--- a/SamTSE/Scripts/Menu/GameOptions.cfg
++++ b/SamTSE/Scripts/Menu/GameOptions.cfg
+@@ -257,6 +257,22 @@ Gadget:
+ Type:   Separator
+ 
+ 
++
++//
++Gadget: TTRS Blood and gore
++Type:   Toggle
++Tip:    TTRS choose appearance of blood and gore
++Var:    gam_iBlood
++
++String: TTRS None
++Value:  0
++String: TTRS Green
++Value:  1
++String: TTRS Red
++Value:  2
++String: TTRS Hippie
++Value:  3
++
+ //
+ Gadget: TTRS Gibs
+ Type:   Toggle
+diff --git a/SamTSE/Scripts/Menu/SPOptions.cfg b/SamTSE/Scripts/Menu/SPOptions.cfg
+index 57b5b47..c171f80 100644
+--- a/SamTSE/Scripts/Menu/SPOptions.cfg
++++ b/SamTSE/Scripts/Menu/SPOptions.cfg
+@@ -1,3 +1,20 @@
++
++//
++Gadget: TTRS Blood and gore
++Type:   Toggle
++Tip:    TTRS choose appearance of blood and gore
++Var:    gam_iBlood
++InGame: No
++
++String: TTRS None
++Value:  0
++String: TTRS Green
++Value:  1
++String: TTRS Red
++Value:  2
++String: TTRS Hippie
++Value:  3
++
+ //
+ Gadget: TTRS Gibs
+ Type:   Toggle
 diff --git a/SamTSE/Sources/CMakeLists.txt b/SamTSE/Sources/CMakeLists.txt
 index 326707c..a82378c 100755
 --- a/SamTSE/Sources/CMakeLists.txt

@@ -185,6 +185,13 @@ The complete diff is in [`patches/serioussamclassic-apple-silicon.patch`](patche
    `GL_EXT_texture_edge_clamp`. macOS exposes the edge-clamp extension under the SGIS name; without
    it `GL_CLAMP` samples the black border and produces dark seams between sky polygons. The
    affected textures now use `GL_CLAMP_TO_EDGE`.
+4. **`SPOptions.cfg`, both games (and TSE's `GameOptions.cfg`)** — restores the
+   **Single Player → Game Options → Blood and gore** toggle: None / Green / Red / Hippie.
+   Upstream 1.10.7 only exposed the toggle in TFE's network and split-screen options and
+   omitted it from the TSE menu entirely. "Hippie" is the classic flower-power mode
+   (flowers and fruit instead of blood). The underlying setting is `gam_iBlood`
+   (`0` none, `1` green, `2` red, `3` hippie) and it is copied into a session when the game
+   starts, so pick it before starting a new game.
 
 Plus the glue in this repository: app bundles, launchers, icons, settings generation and the
 installer.
@@ -200,6 +207,8 @@ installer.
   app bundles → TFE menu → New Game → Hatshepsut gameplay.
 - Single-game mode was tested for both variants: `--only tfe` and `--only tse` build and
   package only the chosen game.
+- Both games show the restored **Single Player → Game Options → Blood and gore** toggle
+  on screen (`Hippie` selected).
 - Not tested: a full playthrough, multiplayer, all screen options, other Macs / macOS versions.
 
 ## Rebuilding and uninstalling
