@@ -9,7 +9,8 @@ No Rosetta 2, no Wine, no virtual machine. This repository contains only a patch
 helper files — **no game data**. You need your own copy of the game(s) you install; one part or
 both.
 
-The repository is mirrored on [GitVerse](https://gitverse.ru/fractal_dev/serious-sam-classic-macos).
+Primary repository: [GitHub](https://github.com/totalfractal/serious-sam-classic-macos).
+Mirror: [GitVerse](https://gitverse.ru/fractal_dev/serious-sam-classic-macos).
 
 <p align="center">
   <img src="screenshots/cover-tfe.jpg" width="45%" alt="Serious Sam Classic: The First Encounter — cover art">
